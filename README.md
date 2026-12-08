@@ -1,30 +1,71 @@
-## Devvit Phaser Starter
+# Echo-Draft
 
-A starter to build web applications on Reddit's developer platform
+A time-loop puzzle game for Reddit. Every loop you survive becomes an ally — your past selves replay your exact movement as echoes, and the only way out is to command them.
 
-- [Devvit](https://developers.reddit.com/): A way to build and deploy immersive games on Reddit
-- [Vite](https://vite.dev/): For compiling the webView
-- [Phaser](https://phaser.io/): 2D game engine
-- [Hono](https://hono.dev/): For backend logic
-- [TypeScript](https://www.typescriptlang.org/): For type safety
+> Every loop leaves an echo.
 
-## Getting Started
+## How it works
 
-> Make sure you have Node 22 downloaded on your machine before running!
+Each chamber runs on a fixed loop timer. Whatever path you walk is recorded, and when the loop resets, that recording replays as a translucent **echo**. Rooms must be cleared within a strict **loop limit** — finish under par for bonus points, dawdle and you fail.
 
-1. Run `npm create devvit@latest --template=phaser`
-2. Go through the installation wizard. You will need to create a Reddit account and connect it to Reddit developers
-3. Copy the command on the success page into your terminal
+Echoes aren't just ghosts — they're tools:
 
-## Commands
+- Stand on a switch pad on Loop 1 and your echo holds it down on Loop 2 while you slip through the exit.
+- Line up multiple echoes on twin pads, or use one as a decoy to trigger timed lasers on schedule.
+- Orbs, teleporters, drifting bots, water hazards, echo gates, and ordered switch sequences keep every chamber distinct.
 
-- `npm run dev`: Starts a development server where you can develop your application live on Reddit.
-- `npm run build`: Builds your client and server projects
-- `npm run deploy`: Uploads a new version of your app
-- `npm run launch`: Publishes your app for review
-- `npm run login`: Logs your CLI into Reddit
-- `npm run type-check`: Type checks, lints, and prettifies your app
+## Game modes
+
+- **Adventure** — a 12-chamber campaign that introduces mechanics one at a time, with a roguelike **modifier draft** between chambers (Chrono-dash, Twin Resonance, Phase Swap, Ghost Step…).
+- **Daily** — one seeded chamber per day, identical for everyone, with community leaderboards.
+- **Tutorial** — 9 guided lessons. Each lesson opens with instructions and an **autoplay demo** where the game solves the chamber itself while real echoes record and replay — watch the mechanic work, then try it yourself.
+- **Build Your Own** — a drag-and-drop level editor. Place switches, walls, lasers, teleporters, bots, orbs, exits, and echo gates; tune the loop limit; test instantly; publish to the **Community Vault**.
+- **Community Vault** — browse levels created by players, sorted by newest or most played. Authors can delete their own levels.
+
+## Controls
+
+- **Arrow keys** (default) or **WASD** to move — changeable in settings
+- **P / Esc / ⚙** — pause menu
+- **R** — skip to the next loop (outside demo mode)
+- **M** — mute
+- Touch controls on mobile
+
+Settings (control scheme, SFX/music volume) persist in `localStorage`.
+
+## Tech stack
+
+- **Frontend**: [Phaser 4](https://phaser.io/) + [Vite](https://vite.dev/) + TypeScript, running inside Reddit's embedded webview
+- **Backend**: [Hono](https://hono.dev/) on [Reddit Devvit](https://developers.reddit.com/) serverless runtime
+- **Database**: Redis (daily scores, leaderboards, custom levels)
+- **Audio**: Web Audio API (synthesized SFX) + file-based background music playlist in `public/music/`
+
+## Project layout
+
+```
+src/
+  client/            # Phaser game (runs in the Reddit iframe)
+    scenes/          # Boot, Preloader, MainMenu, EchoSliceScene, editor, browser, etc.
+    audio/           # bgMusic playlist player + synthSfx
+    settings.ts      # controls/volume persistence
+    splash.*         # inline feed view (tap to play)
+  server/            # Hono routes: /api (daily), /api/levels (UGC), /internal (menu/forms)
+  shared/            # room types, chamber definitions, tutorial lessons, scoring
+```
+
+## Development
+
+Requires Node.js 24+.
+
+```bash
+npm install
+npm run dev          # devvit playtest — live preview on Reddit
+npm run build        # vite build
+npm run test:types   # TypeScript check
+npm run lint         # ESLint
+npm run deploy       # type-check + lint + upload new version
+npm run launch       # deploy + publish for review
+```
 
 ## Credits
 
-Thanks to the Phaser team for [providing a great template](https://github.com/phaserjs/template-vite-ts)!
+Built with the [Phaser](https://github.com/phaserjs/template-vite-ts) Vite + TypeScript template and [Reddit Devvit](https://developers.reddit.com/).
